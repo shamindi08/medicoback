@@ -1,0 +1,2661 @@
+{
+	"info": {
+		"name": "MedicoBack API",
+		"description": "Complete Healthcare Appointment, Lab Test and Pharmacy Booking System API",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{authToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:5000/api",
+			"type": "string"
+		},
+		{
+			"key": "authToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "staffToken",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "doctorId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "hospitalId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "coordinatorId",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "appointmentId",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Auth",
+			"item": [
+				{
+					"name": "Register Admin",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Super Admin\",\n  \"email\": \"admin@example.com\",\n  \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register-admin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register-admin"
+							]
+						}
+					}
+				},
+				{
+					"name": "Register Patient",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"patient@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"PATIENT\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					}
+				},
+				{
+					"name": "Register Pharmacy Owner",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Pharmacy Owner\",\n  \"email\": \"pharmacy@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"PHARMACY_OWNER\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						}
+					}
+				},
+				{
+					"name": "Register Doctor",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"doctorId\", jsonData.data.doctor._id);",
+									"    pm.collectionVariables.set(\"authToken\", jsonData.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Dr. Sarah Smith\",\n  \"email\": \"doctor@example.com\",\n  \"password\": \"doctor123\",\n  \"specialty\": \"Cardiology\",\n  \"bio\": \"Experienced cardiologist with 10 years of practice\",\n  \"availability\": [\n    {\"day\": \"Monday\", \"from\": \"09:00\", \"to\": \"17:00\"},\n    {\"day\": \"Tuesday\", \"from\": \"09:00\", \"to\": \"17:00\"},\n    {\"day\": \"Wednesday\", \"from\": \"09:00\", \"to\": \"17:00\"}\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/register-doctor",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"register-doctor"
+							]
+						},
+						"description": "Doctor self-registration. Returns both User and Doctor document. Use Doctor._id for hospital invitations."
+					}
+				},
+				{
+					"name": "Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"authToken\", jsonData.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"patient@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						}
+					}
+				},
+				{
+					"name": "Forgot Password",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"patient@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/forgot-password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"forgot-password"
+							]
+						}
+					}
+				},
+				{
+					"name": "Reset Password",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"reset_token_here\",\n  \"password\": \"newPassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/reset-password",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"auth",
+								"reset-password"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Admin",
+			"item": [
+				{
+					"name": "Create Hospital",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"hospitalId\", jsonData.data.hospital._id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"City General Hospital\",\n  \"address\": \"123 Main St, City\",\n  \"contact\": \"+1234567890\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/hospitals",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"hospitals"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Hospitals",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/hospitals",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"hospitals"
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Hospital Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Hospital Admin Name\",\n  \"email\": \"hospitaladmin@example.com\",\n  \"password\": \"password123\",\n  \"hospital\": \"hospital_id_here\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/hospital-admins",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"hospital-admins"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Hospital Admins",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/hospital-admins",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"hospital-admins"
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Pharmacy Owner",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Pharmacy Owner Name\",\n  \"email\": \"pharmacyowner@example.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/admin/pharmacy-owners",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"pharmacy-owners"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Pharmacy Owners",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/admin/pharmacy-owners",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"admin",
+								"pharmacy-owners"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Hospital Admin",
+			"item": [
+				{
+					"name": "Add Doctor",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Dr. Smith\",\n  \"email\": \"drsmith@example.com\",\n  \"password\": \"password123\",\n  \"specialty\": \"Cardiology\",\n  \"bio\": \"Experienced cardiologist with 10 years of practice\",\n  \"availability\": [\n    { \"day\": \"Monday\", \"from\": \"09:00\", \"to\": \"17:00\" },\n    { \"day\": \"Wednesday\", \"from\": \"09:00\", \"to\": \"17:00\" },\n    { \"day\": \"Friday\", \"from\": \"09:00\", \"to\": \"17:00\" }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/doctors",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"doctors"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Doctors",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/doctors",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"doctors"
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Lab Test",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"patient\": \"patient_user_id_here\",\n  \"doctor\": \"doctor_id_here\",\n  \"tests\": [\n    { \"name\": \"Blood Test\", \"price\": 50 },\n    { \"name\": \"X-Ray\", \"price\": 100 }\n  ],\n  \"scheduledAt\": \"2025-11-25T10:00:00Z\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/lab-tests",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"lab-tests"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Lab Tests",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/lab-tests",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"lab-tests"
+							]
+						}
+					}
+				},
+				{
+					"name": "Add Staff",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.data.staff.role === 'DOCTOR_COORDINATOR') {",
+									"        pm.collectionVariables.set(\"coordinatorId\", jsonData.data.staff._id);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Jane Coordinator\",\n  \"email\": \"coordinator@example.com\",\n  \"password\": \"password123\",\n  \"role\": \"DOCTOR_COORDINATOR\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/staff",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"staff"
+							]
+						},
+						"description": "Create staff member. Use role: RECEPTIONIST, LAB_STAFF, NURSE, or DOCTOR_COORDINATOR"
+					}
+				},
+				{
+					"name": "List Staff",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/staff",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"staff"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Appointments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/appointments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"appointments"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Appointment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"COMPLETED\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/appointments/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"appointments",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Appointment",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/appointments/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"appointments",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Doctor",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"specialty\": \"Neurology\",\n  \"bio\": \"Updated bio\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/doctors/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"doctors",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "doctor_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Doctor",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/doctors/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"doctors",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "doctor_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Lab Test",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"COMPLETED\",\n  \"results\": \"All tests normal\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/lab-tests/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"lab-tests",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "lab_test_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Lab Test",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/lab-tests/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"lab-tests",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "lab_test_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Staff",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/staff/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"staff",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "staff_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Search Doctors to Invite",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200 && pm.response.json().data.doctors.length > 0) {",
+									"    var firstDoctor = pm.response.json().data.doctors[0];",
+									"    pm.collectionVariables.set(\"doctorId\", firstDoctor._id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/search-doctors?specialty=Cardiology",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"search-doctors"
+							],
+							"query": [
+								{
+									"key": "specialty",
+									"value": "Cardiology"
+								},
+								{
+									"key": "name",
+									"value": "Dr. Smith",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Search for doctors to invite. First doctor's ID is auto-saved to {{doctorId}}"
+					}
+				},
+				{
+					"name": "Invite Doctor",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"message\": \"We would like you to join our hospital. We have excellent facilities and a great team.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/invite-doctor",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"invite-doctor"
+							]
+						}
+					}
+				},
+				{
+					"name": "List Invitations Sent",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/invitations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"invitations"
+							]
+						}
+					}
+				},
+				{
+					"name": "Cancel Invitation",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/invitations/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"invitations",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "invitation_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Assign Coordinator to Doctors",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"doctorAssignments\": [\n    {\n      \"doctorId\": \"{{doctorId}}\",\n      \"schedule\": [\n        { \"day\": \"Monday\", \"from\": \"09:00\", \"to\": \"17:00\" },\n        { \"day\": \"Wednesday\", \"from\": \"09:00\", \"to\": \"17:00\" },\n        { \"day\": \"Friday\", \"from\": \"09:00\", \"to\": \"17:00\" }\n      ]\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/hospital-admin/coordinator/{{coordinatorId}}/assign",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"hospital-admin",
+								"coordinator",
+								"{{coordinatorId}}",
+								"assign"
+							]
+						},
+						"description": "Assign doctors to coordinator with schedules. Validates no schedule conflicts across coordinators."
+					}
+				}
+			]
+		},
+		{
+			"name": "Doctor",
+			"item": [
+				{
+					"name": "Get Doctor Profile",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/doctor/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"profile"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"specialty\": \"Cardiology\",\n  \"bio\": \"Updated bio with 15 years experience\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/doctor/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"profile"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Availability",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"availability\": [\n    { \"day\": \"Monday\", \"from\": \"09:00\", \"to\": \"17:00\" },\n    { \"day\": \"Tuesday\", \"from\": \"10:00\", \"to\": \"16:00\" },\n    { \"day\": \"Wednesday\", \"from\": \"09:00\", \"to\": \"17:00\" },\n    { \"day\": \"Friday\", \"from\": \"09:00\", \"to\": \"15:00\" }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/doctor/availability",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"availability"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Schedule (Delay/Early)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"delay\": 30,\n  \"reason\": \"Emergency case\",\n  \"date\": \"2025-11-25\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/doctor/schedule",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"schedule"
+							]
+						}
+					}
+				},
+				{
+					"name": "List My Appointments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/doctor/appointments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"appointments"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Appointment Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/doctor/appointments/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"appointments",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "List My Lab Tests",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/doctor/lab-tests",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"lab-tests"
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Lab Test Details",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/doctor/lab-tests/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"lab-tests",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "lab_test_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "List My Invitations",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/doctor/invitations",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"invitations"
+							]
+						}
+					}
+				},
+				{
+					"name": "Accept Invitation",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/doctor/invitations/:id/accept",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"invitations",
+								":id",
+								"accept"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "invitation_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Reject Invitation",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"rejectionReason\": \"I am not available to work at this hospital at this time.\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/doctor/invitations/:id/reject",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"invitations",
+								":id",
+								"reject"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "invitation_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get My Hospitals",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/doctor/my-hospitals",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"my-hospitals"
+							]
+						}
+					}
+				},
+				{
+					"name": "Cancel Appointment",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"reason\": \"Doctor is unavailable due to emergency\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/doctor/appointments/:id/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"appointments",
+								":id",
+								"cancel"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						},
+						"description": "Doctor cancels appointment and notifies patient"
+					}
+				},
+				{
+					"name": "Reschedule Appointment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"newScheduledAt\": \"2025-11-23T10:00:00Z\",\n  \"reason\": \"Rescheduling due to doctor's schedule change\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/doctor/appointments/:id/reschedule",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"appointments",
+								":id",
+								"reschedule"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						},
+						"description": "Doctor reschedules appointment to new date/time"
+					}
+				},
+				{
+					"name": "Make Announcement",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"message\": \"Clinic will be closed next Monday due to public holiday\",\n  \"type\": \"GENERAL\",\n  \"priority\": \"MEDIUM\",\n  \"affectedDate\": \"2025-11-23\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/doctor/announcements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"doctor",
+								"announcements"
+							]
+						},
+						"description": "Doctor creates announcement for patients"
+					}
+				}
+			]
+		},
+		{
+			"name": "Patient",
+			"item": [
+				{
+					"name": "Search Doctors",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/search-doctors?specialty=Cardiology",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"search-doctors"
+							],
+							"query": [
+								{
+									"key": "specialty",
+									"value": "Cardiology"
+								},
+								{
+									"key": "name",
+									"value": "Smith",
+									"disabled": true
+								},
+								{
+									"key": "hospital",
+									"value": "hospital_id_here",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Search doctors by specialty, name, or hospital. Returns availability and all approved hospitals."
+					}
+				},
+				{
+					"name": "Get Doctor Availability",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/doctors/{{doctorId}}/availability",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"doctors",
+								"{{doctorId}}",
+								"availability"
+							]
+						},
+						"description": "Get specific doctor's availability and all hospitals they work at"
+					}
+				},
+				{
+					"name": "Book Appointment",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"appointmentId\", jsonData.data.appointment._id);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"doctor\": \"{{doctorId}}\",\n  \"hospital\": \"{{hospitalId}}\",\n  \"scheduledAt\": \"2025-11-25T10:00:00Z\",\n  \"notes\": \"Regular checkup\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/patient/appointments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"appointments"
+							]
+						},
+						"description": "Book appointment with doctor at specific hospital. Use doctor ID from search/availability endpoint and select from their approved hospitals."
+					}
+				},
+				{
+					"name": "List My Appointments",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/appointments",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"appointments"
+							]
+						}
+					}
+				},
+				{
+					"name": "Reschedule Appointment",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"scheduledAt\": \"2025-11-26T14:00:00Z\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/patient/appointments/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"appointments",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Cancel Appointment",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/appointments/:id/cancel",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"appointments",
+								":id",
+								"cancel"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						},
+						"description": "Cancel appointment (sets status to CANCELLED, keeps record)"
+					}
+				},
+				{
+					"name": "Delete Appointment",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/appointments/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"appointments",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						},
+						"description": "Permanently delete appointment record"
+					}
+				},
+				{
+					"name": "Confirm Attendance",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/appointments/:id/confirm",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"appointments",
+								":id",
+								"confirm"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Book Lab Test",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"doctor\": \"doctor_id_here\",\n  \"hospital\": \"hospital_id_here\",\n  \"tests\": [\n    { \"name\": \"Blood Test\", \"price\": 50 }\n  ],\n  \"scheduledAt\": \"2025-11-25T10:00:00Z\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/patient/lab-tests",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"lab-tests"
+							]
+						}
+					}
+				},
+				{
+					"name": "List My Lab Tests",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/lab-tests",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"lab-tests"
+							]
+						}
+					}
+				},
+				{
+					"name": "Cancel Lab Test",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/lab-tests/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"lab-tests",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "lab_test_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Search Medicines",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/medicine-search?name=Aspirin",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"medicine-search"
+							],
+							"query": [
+								{
+									"key": "name",
+									"value": "Aspirin"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Find Nearby Pharmacies",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/pharmacies?lat=40.7128&lng=-74.0060&medicineName=Aspirin&maxDistance=5000",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								"pharmacies"
+							],
+							"query": [
+								{
+									"key": "lat",
+									"value": "40.7128"
+								},
+								{
+									"key": "lng",
+									"value": "-74.0060"
+								},
+								{
+									"key": "medicineName",
+									"value": "Aspirin"
+								},
+								{
+									"key": "maxDistance",
+									"value": "5000",
+									"description": "in meters (default 10000)"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Pharmacy Owner",
+			"item": [
+				{
+					"name": "Get Pharmacy Profile",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/pharmacy/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pharmacy",
+								"profile"
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Pharmacy Profile",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"HealthPlus Pharmacy\",\n  \"contact\": \"+1234567890\",\n  \"openingHours\": \"Mon-Sat: 9AM-9PM\",\n  \"location\": {\n    \"lat\": 40.7128,\n    \"lng\": -74.0060\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/pharmacy/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pharmacy",
+								"profile"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Pharmacy Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"HealthPlus Pharmacy - Updated\",\n  \"contact\": \"+1234567891\",\n  \"openingHours\": \"Mon-Sun: 8AM-10PM\",\n  \"location\": {\n    \"lat\": 40.7589,\n    \"lng\": -73.9851\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/pharmacy/profile",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pharmacy",
+								"profile"
+							]
+						}
+					}
+				},
+				{
+					"name": "Add Medicine",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Aspirin\",\n  \"description\": \"Pain reliever and fever reducer\",\n  \"manufacturer\": \"Pharma Corp\",\n  \"sku\": \"ASP-100\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/pharmacy/medicines",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pharmacy",
+								"medicines"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Medicine",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"description\": \"Updated description\",\n  \"manufacturer\": \"Updated Manufacturer\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/pharmacy/medicines/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pharmacy",
+								"medicines",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "medicine_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Medicine",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/pharmacy/medicines/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pharmacy",
+								"medicines",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "medicine_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Add Stock",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"medicine\": \"medicine_id_here\",\n  \"quantity\": 100,\n  \"expiry\": \"2026-12-31\",\n  \"price\": 9.99\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/pharmacy/stock",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pharmacy",
+								"stock"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Stock",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"quantity\": 50,\n  \"price\": 8.99\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/pharmacy/stock/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pharmacy",
+								"stock",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "stock_id_here"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "View Inventory",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/pharmacy/inventory",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pharmacy",
+								"inventory"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Stock Item",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/pharmacy/stock/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"pharmacy",
+								"stock",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "stock_id_here"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Staff",
+			"item": [
+				{
+					"name": "Staff Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    pm.collectionVariables.set(\"staffToken\", jsonData.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"staff@hospital.com\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/staff/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"login"
+							]
+						},
+						"description": "Staff authentication with JWT token"
+					}
+				},
+				{
+					"name": "Get Assigned Doctors",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{staffToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/staff/doctors",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"doctors"
+							]
+						},
+						"description": "Get all doctors in staff's hospital with ML statistics"
+					}
+				},
+				{
+					"name": "Set Doctor Arrival Time",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{staffToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"arrivalTime\": \"2025-11-22T09:15:00\",\n  \"date\": \"2025-11-22\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/staff/doctor/:doctorId/arrival",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"doctor",
+								":doctorId",
+								"arrival"
+							],
+							"variable": [
+								{
+									"key": "doctorId",
+									"value": "doctor_id_here"
+								}
+							]
+						},
+						"description": "Set doctor arrival time, calculate max appointments, and update queue starting from arrival time"
+					}
+				},
+				{
+					"name": "Get Doctor's Queue",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{staffToken}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/staff/doctor/:doctorId/queue?date=2025-11-22",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"doctor",
+								":doctorId",
+								"queue"
+							],
+							"query": [
+								{
+									"key": "date",
+									"value": "2025-11-22",
+									"description": "Optional: defaults to today"
+								}
+							],
+							"variable": [
+								{
+									"key": "doctorId",
+									"value": "doctor_id_here"
+								}
+							]
+						},
+						"description": "View current queue with predictions for a doctor"
+					}
+				},
+				{
+					"name": "Update Doctor's Queue",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{staffToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"currentPatientNumber\": 3,\n  \"delayMinutes\": 10,\n  \"forceUpdate\": true,\n  \"date\": \"2025-11-22\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/staff/doctor/:doctorId/queue",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"doctor",
+								":doctorId",
+								"queue"
+							],
+							"variable": [
+								{
+									"key": "doctorId",
+									"value": "doctor_id_here"
+								}
+							]
+						},
+						"description": "Update current patient number and recalculate all remaining appointments"
+					}
+				},
+				{
+					"name": "Complete Appointment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{staffToken}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"actualStartTime\": \"2025-11-22T09:15:00\",\n  \"actualEndTime\": \"2025-11-22T09:20:00\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/staff/appointment/:appointmentId/complete",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"appointment",
+								":appointmentId",
+								"complete"
+							],
+							"variable": [
+								{
+									"key": "appointmentId",
+									"value": "appointment_id_here"
+								}
+							]
+						},
+						"description": "Mark appointment as completed and log actual data to ML backend"
+					}
+				},
+				{
+					"name": "Start Queue (Coordinator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"date\": \"2025-11-23\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/staff/queue/start",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"queue",
+								"start"
+							]
+						},
+						"description": "Doctor coordinator starts the queue for assigned doctor"
+					}
+				},
+				{
+					"name": "Get Queue (Coordinator)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/staff/queue/{{doctorId}}?date=2025-11-23",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"queue",
+								"{{doctorId}}"
+							],
+							"query": [
+								{
+									"key": "date",
+									"value": "2025-11-23"
+								}
+							]
+						},
+						"description": "Get current queue status for a doctor"
+					}
+				},
+				{
+					"name": "Update Patient Status (Coordinator)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"CONSULTING\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/staff/appointment/:id/status",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"appointment",
+								":id",
+								"status"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						},
+						"description": "Update patient status: WAITING -> CONSULTING -> COMPLETED"
+					}
+				},
+				{
+					"name": "Add Appointment Delay (Coordinator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"delayMinutes\": 15,\n  \"reason\": \"Doctor is attending emergency case\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/staff/appointment/:id/delay",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"appointment",
+								":id",
+								"delay"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "appointment_id_here"
+								}
+							]
+						},
+						"description": "Add delay to a specific appointment"
+					}
+				},
+				{
+					"name": "Add Queue Delay (Coordinator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"doctorId\": \"{{doctorId}}\",\n  \"date\": \"2025-11-23\",\n  \"delayMinutes\": 30,\n  \"reason\": \"Doctor delayed due to traffic\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/staff/queue/delay",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"queue",
+								"delay"
+							]
+						},
+						"description": "Add delay to all waiting appointments in queue"
+					}
+				},
+				{
+					"name": "Create Announcement (Coordinator)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"message\": \"Doctor will be delayed by 30 minutes\",\n  \"type\": \"DELAY\",\n  \"priority\": \"HIGH\",\n  \"doctorId\": \"{{doctorId}}\",\n  \"affectedDate\": \"2025-11-23\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/staff/announcements",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"announcements"
+							]
+						},
+						"description": "Create announcement on behalf of doctor"
+					}
+				},
+				{
+					"name": "List Announcements (Coordinator)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/staff/announcements?doctorId={{doctorId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"announcements"
+							],
+							"query": [
+								{
+									"key": "doctorId",
+									"value": "{{doctorId}}"
+								}
+							]
+						},
+						"description": "List announcements for a doctor"
+					}
+				},
+				{
+					"name": "Get My Doctors (Coordinator)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/staff/my-doctors",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"staff",
+								"my-doctors"
+							]
+						},
+						"description": "Get list of doctors assigned to coordinator with their schedules"
+					}
+				}
+			]
+		},
+		{
+			"name": "Patient (With ML Predictions)",
+			"item": [
+				{
+					"name": "Get Appointment Prediction",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/patient/:doctorId/:appointmentDate/:queueNumber/prediction",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"patient",
+								":doctorId",
+								":appointmentDate",
+								":queueNumber",
+								"prediction"
+							],
+							"variable": [
+								{
+									"key": "doctorId",
+									"value": "doctor_id_here"
+								},
+								{
+									"key": "appointmentDate",
+									"value": "2025-11-22T09:00:00"
+								},
+								{
+									"key": "queueNumber",
+									"value": "5",
+									"description": "Patient's position in queue"
+								}
+							]
+						},
+						"description": "Get real-time prediction for consultation time based on current queue state"
+					}
+				}
+			]
+		},
+		{
+			"name": "ML Integration",
+			"item": [
+				{
+					"name": "Send Data to ML Backend",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/ml/send-data",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ml",
+								"send-data"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Queue from ML",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"queue\": [\n    { \"appointmentId\": \"appointment_id_1\", \"position\": 1 },\n    { \"appointmentId\": \"appointment_id_2\", \"position\": 2 },\n    { \"appointmentId\": \"appointment_id_3\", \"position\": 3 }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/ml/update-queue",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"ml",
+								"update-queue"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "ML Backend Direct (Port 8001)",
+			"item": [
+				{
+					"name": "ML Health Check",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8001/api/health",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8001",
+							"path": [
+								"api",
+								"health"
+							]
+						},
+						"description": "Check ML backend health status"
+					}
+				},
+				{
+					"name": "Predict Real-Time Queue",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"doctorId\": \"507f1f77bcf86cd799439011\",\n  \"appointmentDate\": \"2025-11-22T09:00:00\",\n  \"patientNumberInQueue\": 5,\n  \"currentQueueState\": {\n    \"currentPatientNumber\": 2,\n    \"currentTime\": \"2025-11-22T09:15:00\",\n    \"delayMinutes\": 10,\n    \"forceUpdate\": false\n  }\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8001/api/predict-time",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8001",
+							"path": [
+								"api",
+								"predict-time"
+							]
+						},
+						"description": "Predict consultation time for real-time queue"
+					}
+				},
+				{
+					"name": "Predict Future Date",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"doctorId\": \"507f1f77bcf86cd799439011\",\n  \"appointmentDate\": \"2025-11-25T09:00:00\",\n  \"appointmentNumber\": 3,\n  \"expectedPatientsCount\": 10,\n  \"historicalData\": []\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8001/api/predict-future-date",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8001",
+							"path": [
+								"api",
+								"predict-future-date"
+							]
+						},
+						"description": "Predict consultation time for future appointment"
+					}
+				},
+				{
+					"name": "Update Actual Data",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"appointmentId\": \"507f1f77bcf86cd799439015\",\n  \"doctorId\": \"507f1f77bcf86cd799439011\",\n  \"date\": \"2025-11-22T09:00:00\",\n  \"queuePosition\": 3,\n  \"scheduledTime\": \"2025-11-22T09:10:00\",\n  \"actualStartTime\": \"2025-11-22T09:15:00\",\n  \"actualEndTime\": \"2025-11-22T09:20:00\",\n  \"actualDuration\": 5,\n  \"patientType\": \"REGULAR\",\n  \"wasDelayed\": true,\n  \"dayOfWeek\": 4\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8001/api/update-actual-data",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8001",
+							"path": [
+								"api",
+								"update-actual-data"
+							]
+						},
+						"description": "Log actual consultation data for ML training"
+					}
+				},
+				{
+					"name": "Recalculate Queue",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"doctorId\": \"507f1f77bcf86cd799439011\",\n  \"date\": \"2025-11-22T09:00:00\",\n  \"currentQueueState\": {\n    \"currentPatientNumber\": 3,\n    \"currentTime\": \"2025-11-22T09:25:00\",\n    \"delayMinutes\": 15,\n    \"forceUpdate\": true\n  },\n  \"remainingAppointments\": [\n    {\"appointmentId\": \"abc123\", \"position\": 4},\n    {\"appointmentId\": \"abc124\", \"position\": 5}\n  ]\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8001/api/recalculate-queue",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8001",
+							"path": [
+								"api",
+								"recalculate-queue"
+							]
+						},
+						"description": "Recalculate entire queue after staff update"
+					}
+				},
+				{
+					"name": "Get Doctor Statistics",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8001/api/doctor-stats/:doctorId",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8001",
+							"path": [
+								"api",
+								"doctor-stats",
+								":doctorId"
+							],
+							"variable": [
+								{
+									"key": "doctorId",
+									"value": "507f1f77bcf86cd799439011"
+								}
+							]
+						},
+						"description": "Get ML statistics for a doctor"
+					}
+				}
+			]
+		}
+	]
+}
